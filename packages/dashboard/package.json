@@ -1,0 +1,19 @@
+{
+  "name": "@agentgateway/dashboard",
+  "version": "0.1.0",
+  "description": "Real-time web dashboard for agentgateway",
+  "main": "dist/server.js",
+  "types": "dist/server.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@agentgateway/core": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "@types/node": "^20.14.0"
+  }
+}

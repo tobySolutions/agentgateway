@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>agentgateway - Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-left">
+        <h1 class="logo">agentgateway</h1>
+        <span class="tagline">nginx for AI agents</span>
+      </div>
+      <div class="header-right">
+        <span id="connection-status" class="status-badge status-disconnected">disconnected</span>
+        <span id="uptime" class="uptime">--</span>
+      </div>
+    </header>
+
+    <section class="summary-cards">
+      <div class="card">
+        <div class="card-label">Total Agents</div>
+        <div class="card-value" id="total-agents">0</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Active</div>
+        <div class="card-value card-value-green" id="active-agents">0</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Paused</div>
+        <div class="card-value card-value-yellow" id="paused-agents">0</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Cost</div>
+        <div class="card-value" id="total-cost">$0.00</div>
+      </div>
+    </section>
+
+    <section class="agents-section">
+      <h2 class="section-title">Agent Fleet</h2>
+      <div class="table-wrapper">
+        <table class="agent-table">
+          <thead>
+            <tr>
+              <th>Agent</th>
+              <th>Status</th>
+              <th>Cost/hr</th>
+              <th>Total Cost</th>
+              <th>Calls</th>
+              <th>Calls/hr</th>
+              <th>Errors</th>
+              <th>Tokens (in/out)</th>
+              <th>Last Call</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="agent-table-body">
+            <tr>
+              <td colspan="10" class="empty-state">Waiting for data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="logs-section">
+      <h2 class="section-title">Recent Activity</h2>
+      <div class="log-container" id="log-container">
+        <div class="empty-state">No activity yet.</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/dashboard.js"></script>
+</body>
+</html>

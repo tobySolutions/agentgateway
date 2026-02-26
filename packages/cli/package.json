@@ -1,0 +1,26 @@
+{
+  "name": "@agentgateway/cli",
+  "version": "0.1.0",
+  "description": "CLI for agentgateway - manage your AI agent fleet",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "agentgateway": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@agentgateway/core": "*",
+    "@agentgateway/dashboard": "*",
+    "commander": "^12.1.0",
+    "chalk": "^4.1.2",
+    "cli-table3": "^0.6.5"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "@types/node": "^20.14.0"
+  }
+}

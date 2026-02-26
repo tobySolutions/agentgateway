@@ -1,0 +1,125 @@
+# agentgateway - Production Configuration
+# Full fleet with strict budgets, policies, and circuit breakers
+
+gateway:
+  port: 8080
+  host: 0.0.0.0
+
+agents:
+  orchestrator:
+    model: claude-opus-4-20250514
+    provider: anthropic
+    budget:
+      max_cost_per_hour: 25.00
+      max_cost_per_day: 200.00
+      max_cost_total: 5000.00
+    rate_limit: 60/min
+    circuit_breaker:
+      error_threshold: 3
+      reset_timeout: 60000
+      half_open_requests: 2
+    tags:
+      - orchestration
+      - critical
+
+  analyst:
+    model: claude-sonnet-4-20250514
+    provider: anthropic
+    budget:
+      max_cost_per_hour: 10.00
+      max_cost_per_day: 80.00
+      max_cost_total: 2000.00
+    rate_limit: 120/min
+    circuit_breaker:
+      error_threshold: 5
+      reset_timeout: 30000
+      half_open_requests: 3
+    tags:
+      - analysis
+
+  fast-worker:
+    model: claude-haiku-4-5-20251001
+    provider: anthropic
+    budget:
+      max_cost_per_hour: 3.00
+      max_cost_per_day: 30.00
+    rate_limit: 500/min
+    circuit_breaker:
+      error_threshold: 10
+      reset_timeout: 15000
+      half_open_requests: 5
+    tags:
+      - worker
+      - high-throughput
+
+  gpt-coder:
+    model: gpt-4o
+    provider: openai
+    budget:
+      max_cost_per_hour: 8.00
+      max_cost_per_day: 60.00
+      max_cost_total: 1500.00
+    rate_limit: 100/min
+    circuit_breaker:
+      error_threshold: 5
+      reset_timeout: 45000
+      half_open_requests: 3
+    tags:
+      - coding
+      - openai
+
+  batch-processor:
+    model: gpt-4o-mini
+    provider: openai
+    budget:
+      max_cost_per_hour: 1.00
+      max_cost_per_day: 10.00
+    rate_limit: 1000/min
+    tags:
+      - batch
+      - high-throughput
+
+  reasoning:
+    model: o3-mini
+    provider: openai
+    budget:
+      max_cost_per_hour: 5.00
+      max_cost_per_day: 40.00
+    rate_limit: 30/min
+    circuit_breaker:
+      error_threshold: 3
+      reset_timeout: 120000
+      half_open_requests: 1
+    tags:
+      - reasoning
+      - slow
+
+policies:
+  - name: critical-error-rate
+    condition: "error_rate > 0.3"
+    action: pause
+
+  - name: runaway-spend
+    condition: "cost_this_hour > 50.0"
+    action: deny
+
+  - name: high-call-volume
+    condition: "calls_this_hour > 5000"
+    action: throttle
+    params:
+      reduce_rate_by: 0.5
+
+  - name: cost-alert
+    condition: "cost_today > 200.0"
+    action: alert
+    params:
+      webhook: ${ALERT_WEBHOOK_URL}
+      email: ops@company.com
+
+dashboard:
+  port: 4040
+  host: 0.0.0.0
+
+audit:
+  log_file: /var/log/agentgateway/audit.jsonl
+  max_entries: 100000

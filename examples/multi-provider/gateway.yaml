@@ -1,0 +1,71 @@
+# agentgateway - Multi-Provider Configuration
+# Agents across Anthropic and OpenAI with policies
+
+gateway:
+  port: 8080
+
+agents:
+  planner:
+    model: claude-sonnet-4-20250514
+    provider: anthropic
+    budget:
+      max_cost_per_hour: 10.00
+      max_cost_per_day: 100.00
+    rate_limit: 200/min
+    circuit_breaker:
+      error_threshold: 5
+      reset_timeout: 30000
+      half_open_requests: 3
+    tags:
+      - planning
+      - critical
+
+  coder:
+    model: gpt-4o
+    provider: openai
+    budget:
+      max_cost_per_hour: 8.00
+      max_cost_per_day: 80.00
+    rate_limit: 150/min
+    circuit_breaker:
+      error_threshold: 3
+      reset_timeout: 60000
+      half_open_requests: 2
+    tags:
+      - coding
+
+  reviewer:
+    model: claude-haiku-4-5-20251001
+    provider: anthropic
+    budget:
+      max_cost_per_hour: 2.00
+    rate_limit: 100/min
+    tags:
+      - review
+
+  summarizer:
+    model: gpt-4o-mini
+    provider: openai
+    budget:
+      max_cost_per_hour: 0.50
+    rate_limit: 300/min
+    tags:
+      - utility
+
+policies:
+  - name: high-error-rate-pause
+    condition: "error_rate > 0.5"
+    action: pause
+
+  - name: runaway-cost-alert
+    condition: "cost_this_hour > 20.0"
+    action: alert
+    params:
+      webhook: https://hooks.slack.com/your-webhook
+
+dashboard:
+  port: 4040
+
+audit:
+  log_file: ./logs/audit.jsonl
+  max_entries: 50000
